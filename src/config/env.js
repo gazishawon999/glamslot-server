@@ -71,6 +71,14 @@ const googleOAuthCallbackUrl = optional(
   "GOOGLE_OAUTH_CALLBACK_URL",
   `${betterAuthUrl.replace(/\/$/, "")}/api/auth/callback/google`,
 );
+const imgbbApiKey = optional("IMGBB_API_KEY");
+const imgbbUploadUrl = optional("IMGBB_UPLOAD_URL", "https://api.imgbb.com/1/upload");
+const uploadMaxFileSizeMb = toNumber(process.env.UPLOAD_MAX_FILE_SIZE_MB, 5);
+
+if (!Number.isFinite(uploadMaxFileSizeMb) || uploadMaxFileSizeMb <= 0) {
+  throw new Error("UPLOAD_MAX_FILE_SIZE_MB must be a valid positive number.");
+}
+
 const adminBootstrapEmails = optional("ADMIN_BOOTSTRAP_EMAILS")
   .split(",")
   .map((email) => email.trim().toLowerCase())
@@ -99,4 +107,9 @@ export const env = {
   hasGoogleOAuth: Boolean(googleClientId && googleClientSecret),
   adminBootstrapEmails,
   hasAdminBootstrapSecret: Boolean(optional("ADMIN_BOOTSTRAP_SECRET")),
+  imgbbApiKey,
+  imgbbUploadUrl,
+  hasImgbb: Boolean(imgbbApiKey),
+  uploadMaxFileSizeMb,
+  uploadMaxFileSizeBytes: Math.floor(uploadMaxFileSizeMb * 1024 * 1024),
 };
