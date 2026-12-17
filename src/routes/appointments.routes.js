@@ -1,0 +1,115 @@
+import { Router } from "express";
+import { Appointment, toAppointmentDto } from "../models/appointment.model.js";
+import { Service } from "../models/service.model.js";
+import { authenticate } from "../middleware/authenticate.js";
+import { authorize } from "../middleware/authorize.js";
+import { validate } from "../middleware/validate.js";
+import {
+  appointmentSlotsQuerySchema,
+  createAppointmentSchema,
+} from "../validators/appointment.validator.js";
+import {
+  APPOINTMENT_TIME_SLOTS,
+  SALON_TIME_ZONE,
+} from "../constants/appointment-slots.js";
+import { ACTIVE_APPOINTMENT_STATUSES } from "../models/appointment.model.js";
+import { AppError } from "../utils/app-error.js";
+
+const router = Router();
+
+const serviceNotFound = () => new AppError("Service not found.", 404);
+const slotTaken = () =>
+  new AppError("This time slot is already booked for the selected service.", 409, [
+    { field: "timeSlot", message: "This time slot is already booked for the selected service." },
+  ]);
+
+const findActiveServiceOr404 = async (serviceId) => {
+  const service = await Service.findById(serviceId);
+  if (!service || service.status !== "active") throw serviceNotFound();
+  return service;
+};
+
+router.get(
+  "/slots",
+  authenticate,
+  authorize("customer", "admin"),
+  validate(appointmentSlotsQuerySchema, "query"),
+  async (req, res) => {
+    const { serviceId, date } = req.validated.query;
+
+    await findActiveServiceOr404(serviceId);
+
+    const booked = await Appointment.find({
+      serviceId,
+      appointmentDate: date,
+      appointmentStatus: { $in: ACTIVE_APPOINTMENT_STATUSES },
+    }).select("timeSlot");
+
+    const bookedSlots = new Set(booked.map((entry) => entry.timeSlot));
+
+    res.status(200).json({
+      success: true,
+      message: "Appointment slots retrieved successfully.",
+      data: {
+        serviceId,
+        appointmentDate: date,
+        timezone: SALON_TIME_ZONE,
+        slots: APPOINTMENT_TIME_SLOTS.map((timeSlot) => ({
+          timeSlot,
+          available: !bookedSlots.has(timeSlot),
+        })),
+      },
+    });
+  },
+);
+
+router.post(
+  "/",
+  authenticate,
+  authorize("customer"),
+  validate(createAppointmentSchema, "body"),
+  async (req, res) => {
+    const { serviceId, appointmentDate, timeSlot, message } = req.validated.body;
+
+    const service = await findActiveServiceOr404(serviceId);
+
+    const slotClash = await Appointment.exists({
+      serviceId: service._id,
+      appointmentDate,
+      timeSlot,
+      appointmentStatus: { $in: ACTIVE_APPOINTMENT_STATUSES },
+    });
+    if (slotClash) throw slotTaken();
+
+    let appointment;
+    try {
+      appointment = await Appointment.create({
+        customerId: req.user.id,
+        customerName: req.user.name?.trim() || req.user.email,
+        customerEmail: req.user.email,
+        serviceId: service._id,
+        serviceName: service.name,
+        serviceCategory: service.category,
+        servicePrice: service.price,
+        serviceDurationMinutes: service.durationMinutes,
+        serviceImageUrl: service.imageUrl,
+        appointmentDate,
+        timeSlot,
+        message: message || undefined,
+        appointmentStatus: "pending",
+        paymentStatus: "unpaid",
+      });
+    } catch (error) {
+      if (error?.code === 11000) throw slotTaken();
+      throw error;
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "Appointment booked successfully.",
+      data: { appointment: toAppointmentDto(appointment) },
+    });
+  },
+);
+
+export default router;

@@ -4,6 +4,7 @@ import authTestRoutes from "./auth-test.routes.js";
 import servicesRoutes from "./services.routes.js";
 import adminServicesRoutes from "./admin-services.routes.js";
 import uploadsRoutes from "./uploads.routes.js";
+import appointmentsRoutes from "./appointments.routes.js";
 
 const router = Router();
 
@@ -12,5 +13,6 @@ router.use("/auth-test", authTestRoutes);
 router.use("/services", servicesRoutes);
 router.use("/admin/services", adminServicesRoutes);
 router.use("/uploads", uploadsRoutes);
+router.use("/appointments", appointmentsRoutes);
 
 export default router;

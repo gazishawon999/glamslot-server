@@ -1,6 +1,10 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { Service, toServiceDto } from "../models/service.model.js";
+import {
+  ACTIVE_APPOINTMENT_STATUSES,
+  Appointment,
+} from "../models/appointment.model.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { authorize } from "../middleware/authorize.js";
 import { handleServiceImageUpload } from "../middleware/upload.js";
@@ -185,6 +189,24 @@ router.delete("/:id", async (req, res) => {
   const service = await findServiceOr404(req.params.id, { withDeleteUrl: true });
   const deleteUrl = service.imageDeleteUrl;
   const id = service._id.toString();
+
+  const activeBookings = await Appointment.countDocuments({
+    serviceId: service._id,
+    appointmentStatus: { $in: ACTIVE_APPOINTMENT_STATUSES },
+  });
+  if (activeBookings > 0) {
+    throw new AppError(
+      "This service has upcoming appointments and cannot be deleted. Deactivate it instead.",
+      409,
+      [
+        {
+          field: "service",
+          message:
+            "This service has upcoming appointments and cannot be deleted. Deactivate it instead.",
+        },
+      ],
+    );
+  }
 
   await service.deleteOne();
   if (deleteUrl) await deleteImageFromImgbb(deleteUrl);
