@@ -5,6 +5,7 @@ import servicesRoutes from "./services.routes.js";
 import adminServicesRoutes from "./admin-services.routes.js";
 import uploadsRoutes from "./uploads.routes.js";
 import appointmentsRoutes from "./appointments.routes.js";
+import adminAppointmentsRoutes from "./admin-appointments.routes.js";
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use("/services", servicesRoutes);
 router.use("/admin/services", adminServicesRoutes);
 router.use("/uploads", uploadsRoutes);
 router.use("/appointments", appointmentsRoutes);
+router.use("/admin/appointments", adminAppointmentsRoutes);
 
 export default router;
