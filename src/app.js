@@ -3,6 +3,8 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
+import { toNodeHandler } from "better-auth/node";
+import { getAuth } from "./config/auth.js";
 import { env } from "./config/env.js";
 import routes from "./routes/index.js";
 import { requestLogger } from "./middleware/request-logger.js";
@@ -28,6 +30,8 @@ app.use(
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+    exposedHeaders: ["set-auth-jwt"],
   }),
 );
 app.use(
@@ -49,6 +53,9 @@ app.use(
     },
   }),
 );
+
+app.all("/api/auth/*splat", (req, res, next) => toNodeHandler(getAuth())(req, res, next));
+
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(cookieParser());

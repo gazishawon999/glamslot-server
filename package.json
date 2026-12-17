@@ -7,13 +7,15 @@
         "test": "echo \"Error: no test specified\" && exit 1",
         "dev": "node --watch src/server.js",
         "start": "node src/server.js",
-        "check": "node --check src/app.js && node --check src/server.js && node --check src/config/env.js && node --check src/config/database.js && node --check src/middleware/error-handler.js && node --check src/middleware/not-found.js && node --check src/middleware/request-logger.js && node --check src/routes/index.js && node --check src/routes/health.routes.js && node --check src/utils/app-error.js"
+        "bootstrap:admin": "node scripts/bootstrap-admin.js",
+        "check": "node --check src/app.js && node --check src/server.js && node --check src/config/env.js && node --check src/config/database.js && node --check src/config/auth.js && node --check src/config/auth-database.js && node --check src/middleware/authenticate.js && node --check src/middleware/authorize.js && node --check src/middleware/error-handler.js && node --check src/middleware/not-found.js && node --check src/middleware/request-logger.js && node --check src/routes/index.js && node --check src/routes/health.routes.js && node --check src/routes/auth-test.routes.js && node --check src/utils/app-error.js && node --check src/utils/password-policy.js && node --check src/utils/user.js && node --check scripts/bootstrap-admin.js"
     },
     "keywords": [],
     "author": "",
     "license": "ISC",
     "type": "module",
     "dependencies": {
+        "@better-auth/mongo-adapter": "^1.7.30",
         "better-auth": "^1.7.30",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.6",
@@ -22,6 +24,7 @@
         "express-rate-limit": "^8.7.6",
         "helmet": "^9.0.0",
         "jose": "^6.3.1",
+        "mongodb": "^7.10.1",
         "mongoose": "^9.13.6",
         "morgan": "^1.12.1",
         "multer": "^2.5.0",

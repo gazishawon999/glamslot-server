@@ -2,6 +2,11 @@ import http from "node:http";
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
+import {
+  connectAuthDatabase,
+  disconnectAuthDatabase,
+} from "./config/auth-database.js";
+import { initAuth } from "./config/auth.js";
 
 let server;
 
@@ -14,7 +19,7 @@ const shutdown = async (signal, exitCode = 0) => {
         server.close((error) => (error ? reject(error) : resolve()));
       });
     }
-    await disconnectDatabase();
+    await Promise.all([disconnectAuthDatabase(), disconnectDatabase()]);
     process.exit(exitCode);
   } catch (error) {
     console.error("[server] Graceful shutdown failed:", error.message);
@@ -25,6 +30,8 @@ const shutdown = async (signal, exitCode = 0) => {
 const startServer = async () => {
   try {
     await connectDatabase();
+    await connectAuthDatabase();
+    initAuth();
 
     server = http.createServer(app);
     server.listen(env.port, () => {
@@ -49,7 +56,7 @@ const startServer = async () => {
       void shutdown("uncaughtException", 1);
     });
   } catch (error) {
-    console.error("[server] Startup aborted because MongoDB connection failed.");
+    console.error("[server] Startup aborted because a database connection failed.");
     console.error("[server]", error.message);
     process.exit(1);
   }

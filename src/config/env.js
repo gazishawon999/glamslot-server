@@ -10,6 +10,16 @@ const toNumber = (value, fallback) => {
   return Number.isFinite(number) ? number : NaN;
 };
 
+const optional = (name, fallback = "") => trim(process.env[name]) || fallback;
+
+const toBoolean = (value, fallback = false) => {
+  if (value === undefined || value === null || value === "") return fallback;
+  const normalized = String(value).trim().toLowerCase();
+  if (["true", "1", "yes", "on"].includes(normalized)) return true;
+  if (["false", "0", "no", "off"].includes(normalized)) return false;
+  return null;
+};
+
 const required = (name) => {
   const value = trim(process.env[name]);
   if (!value) {
@@ -27,6 +37,7 @@ if (!["development", "test", "production"].includes(nodeEnv)) {
 const port = toNumber(required("PORT"));
 const rateLimitWindowMs = toNumber(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000);
 const rateLimitMax = toNumber(process.env.RATE_LIMIT_MAX, 100);
+const authDbTransactions = toBoolean(process.env.AUTH_DB_TRANSACTIONS, false);
 
 if (!Number.isFinite(port) || port <= 0) {
   throw new Error("PORT must be a valid positive number.");
@@ -40,15 +51,52 @@ if (!Number.isFinite(rateLimitMax) || rateLimitMax <= 0) {
   throw new Error("RATE_LIMIT_MAX must be a valid positive number.");
 }
 
+if (authDbTransactions === null) {
+  throw new Error("AUTH_DB_TRANSACTIONS must be true or false.");
+}
+
+const appName = required("APP_NAME");
+const clientUrl = required("CLIENT_URL");
+const serverUrl = required("SERVER_URL");
+const mongodbUri = required("MONGODB_URI");
+const mongodbDbName = required("MONGODB_DB_NAME");
+const betterAuthSecret = required("BETTER_AUTH_SECRET");
+const betterAuthUrl = optional("BETTER_AUTH_URL", serverUrl);
+const authJwtIssuer = optional("BETTER_AUTH_JWT_ISSUER", betterAuthUrl);
+const authJwtAudience = optional("BETTER_AUTH_JWT_AUDIENCE", betterAuthUrl);
+const authJwtExpiresIn = optional("BETTER_AUTH_JWT_EXPIRES_IN", "15m");
+const googleClientId = optional("GOOGLE_CLIENT_ID");
+const googleClientSecret = optional("GOOGLE_CLIENT_SECRET");
+const googleOAuthCallbackUrl = optional(
+  "GOOGLE_OAUTH_CALLBACK_URL",
+  `${betterAuthUrl.replace(/\/$/, "")}/api/auth/callback/google`,
+);
+const adminBootstrapEmails = optional("ADMIN_BOOTSTRAP_EMAILS")
+  .split(",")
+  .map((email) => email.trim().toLowerCase())
+  .filter(Boolean);
+
 export const env = {
   nodeEnv,
   isProduction: nodeEnv === "production",
   port,
-  appName: required("APP_NAME"),
-  clientUrl: required("CLIENT_URL"),
-  serverUrl: required("SERVER_URL"),
-  mongodbUri: required("MONGODB_URI"),
-  mongodbDbName: required("MONGODB_DB_NAME"),
+  appName,
+  clientUrl,
+  serverUrl,
+  mongodbUri,
+  mongodbDbName,
   rateLimitWindowMs,
   rateLimitMax,
+  betterAuthSecret,
+  betterAuthUrl,
+  authJwtIssuer,
+  authJwtAudience,
+  authJwtExpiresIn,
+  authDbTransactions,
+  googleClientId,
+  googleClientSecret,
+  googleOAuthCallbackUrl,
+  hasGoogleOAuth: Boolean(googleClientId && googleClientSecret),
+  adminBootstrapEmails,
+  hasAdminBootstrapSecret: Boolean(optional("ADMIN_BOOTSTRAP_SECRET")),
 };
