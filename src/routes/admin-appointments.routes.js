@@ -19,10 +19,10 @@ router.use(authenticate, authorize("admin"));
 const appointmentNotFound = () => new AppError("Appointment not found.", 404);
 
 const ADMIN_SORTS = {
-  newest: { createdAt: -1 },
-  oldest: { createdAt: 1 },
-  date_asc: { appointmentDate: 1, timeSlot: 1 },
-  date_desc: { appointmentDate: -1, timeSlot: -1 },
+  newest: { createdAt: -1, _id: -1 },
+  oldest: { createdAt: 1, _id: 1 },
+  date_asc: { appointmentDate: 1, timeSlot: 1, _id: 1 },
+  date_desc: { appointmentDate: -1, timeSlot: -1, _id: -1 },
 };
 
 const findAppointmentOr404 = async (id) => {

@@ -1,10 +1,10 @@
 export const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const SERVICE_SORTS = {
-  price_asc: { price: 1 },
-  price_desc: { price: -1 },
-  newest: { createdAt: -1 },
-  oldest: { createdAt: 1 },
+  price_asc: { price: 1, _id: 1 },
+  price_desc: { price: -1, _id: -1 },
+  newest: { createdAt: -1, _id: -1 },
+  oldest: { createdAt: 1, _id: 1 },
 };
 
 export const buildServiceFilter = ({ search, category, status }) => {

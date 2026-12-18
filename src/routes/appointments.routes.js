@@ -80,7 +80,7 @@ router.get(
 
     const [total, appointments] = await Promise.all([
       Appointment.countDocuments(filter),
-      Appointment.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Appointment.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit),
     ]);
 
     res.status(200).json({

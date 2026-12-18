@@ -34,7 +34,7 @@ router.get("/categories", async (_req, res) => {
 
 router.get("/featured", async (_req, res) => {
   const services = await Service.find({ status: "active" })
-    .sort({ createdAt: -1 })
+    .sort({ createdAt: -1, _id: -1 })
     .limit(6);
 
   res.status(200).json({
