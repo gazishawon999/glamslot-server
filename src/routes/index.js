@@ -6,6 +6,9 @@ import adminServicesRoutes from "./admin-services.routes.js";
 import uploadsRoutes from "./uploads.routes.js";
 import appointmentsRoutes from "./appointments.routes.js";
 import adminAppointmentsRoutes from "./admin-appointments.routes.js";
+import usersRoutes from "./users.routes.js";
+import adminUsersRoutes from "./admin-users.routes.js";
+import dashboardRoutes from "./dashboard.routes.js";
 
 const router = Router();
 
@@ -16,5 +19,8 @@ router.use("/admin/services", adminServicesRoutes);
 router.use("/uploads", uploadsRoutes);
 router.use("/appointments", appointmentsRoutes);
 router.use("/admin/appointments", adminAppointmentsRoutes);
+router.use("/users", usersRoutes);
+router.use("/admin/users", adminUsersRoutes);
+router.use("/", dashboardRoutes);
 
 export default router;
