@@ -88,6 +88,10 @@ const appointmentSchema = new mongoose.Schema(
     paidAt: {
       type: Date,
     },
+    stripeCheckoutSessionId: {
+      type: String,
+      trim: true,
+    },
   },
   { timestamps: true },
 );

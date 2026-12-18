@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { getAuth } from "../config/auth.js";
 import { Appointment } from "../models/appointment.model.js";
+import { Transaction } from "../models/transaction.model.js";
 import { Service } from "../models/service.model.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { authorize } from "../middleware/authorize.js";
@@ -39,6 +40,7 @@ router.get("/admin/dashboard/stats", authenticate, authorize("admin"), async (re
     pendingAppointments,
     confirmedAppointments,
     cancelledAppointments,
+    successfulPayments,
   ] = await Promise.all([
     context.internalAdapter.countTotalUsers([
       { field: "role", operator: "eq", value: "customer" },
@@ -48,6 +50,7 @@ router.get("/admin/dashboard/stats", authenticate, authorize("admin"), async (re
     Appointment.countDocuments({ appointmentStatus: "pending" }),
     Appointment.countDocuments({ appointmentStatus: "confirmed" }),
     Appointment.countDocuments({ appointmentStatus: "cancelled" }),
+    Transaction.countDocuments({ paymentStatus: "paid" }),
   ]);
 
   res.status(200).json({
@@ -60,7 +63,7 @@ router.get("/admin/dashboard/stats", authenticate, authorize("admin"), async (re
       pendingAppointments,
       confirmedAppointments,
       cancelledAppointments,
-      successfulPayments: 0,
+      successfulPayments,
     },
   });
 });

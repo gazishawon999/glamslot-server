@@ -79,6 +79,20 @@ if (!Number.isFinite(uploadMaxFileSizeMb) || uploadMaxFileSizeMb <= 0) {
   throw new Error("UPLOAD_MAX_FILE_SIZE_MB must be a valid positive number.");
 }
 
+const stripeSecretKey = optional("STRIPE_SECRET_KEY");
+const stripeWebhookSecret = optional("STRIPE_WEBHOOK_SECRET");
+const stripeCurrency = optional("STRIPE_CURRENCY", "bdt").toLowerCase();
+
+if (!/^[a-z]{3}$/.test(stripeCurrency)) {
+  throw new Error("STRIPE_CURRENCY must be a three-letter currency code.");
+}
+
+const stripeSuccessUrl = optional(
+  "STRIPE_SUCCESS_URL",
+  `${clientUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+);
+const stripeCancelUrl = optional("STRIPE_CANCEL_URL", `${clientUrl}/payment/cancel`);
+
 const adminBootstrapEmails = optional("ADMIN_BOOTSTRAP_EMAILS")
   .split(",")
   .map((email) => email.trim().toLowerCase())
@@ -112,4 +126,11 @@ export const env = {
   hasImgbb: Boolean(imgbbApiKey),
   uploadMaxFileSizeMb,
   uploadMaxFileSizeBytes: Math.floor(uploadMaxFileSizeMb * 1024 * 1024),
+  stripeSecretKey,
+  stripeWebhookSecret,
+  hasStripe: Boolean(stripeSecretKey),
+  hasStripeWebhook: Boolean(stripeWebhookSecret),
+  stripeCurrency,
+  stripeSuccessUrl,
+  stripeCancelUrl,
 };
