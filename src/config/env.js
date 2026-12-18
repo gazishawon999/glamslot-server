@@ -61,6 +61,10 @@ const serverUrl = required("SERVER_URL");
 const mongodbUri = required("MONGODB_URI");
 const mongodbDbName = required("MONGODB_DB_NAME");
 const betterAuthSecret = required("BETTER_AUTH_SECRET");
+
+if (betterAuthSecret.length < 32) {
+  throw new Error("BETTER_AUTH_SECRET must be at least 32 characters long.");
+}
 const betterAuthUrl = optional("BETTER_AUTH_URL", serverUrl);
 const authJwtIssuer = optional("BETTER_AUTH_JWT_ISSUER", betterAuthUrl);
 const authJwtAudience = optional("BETTER_AUTH_JWT_AUDIENCE", betterAuthUrl);
